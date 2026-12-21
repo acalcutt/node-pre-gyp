@@ -2,6 +2,7 @@
 
 ## master
 
+## 3.0.0
 - Merge upstream mapbox/node-pre-gyp [3.0.0](https://github.com/mapbox/node-pre-gyp/releases/tag/v3.0.0) (by [acalcutt](https://github.com/acalcutt))
   - Breaking: requires Node.js 22 or newer
   - Upgrade tar to ^8.1.2 to fix the tar advisories [#1032](https://github.com/mapbox/node-pre-gyp/pull/1032)
@@ -11,6 +12,7 @@
   - Release workflow publishes to npm after the GitHub release, and no longer stops on `npm audit` failures
 - Regenerate package-lock.json from scratch (tar 8.1.10) and trim overrides to underscore, glob 15 and test-exclude's minimatch, which clears every `npm audit` finding (by [acalcutt](https://github.com/acalcutt))
 - Update nock to 15: load its ESM default export, read the path from the `Request` that reply functions now receive, and reject with real `Error` objects in the retry tests (by [acalcutt](https://github.com/acalcutt))
+- Update the ABI crosswalk for Node 26.15.1 and the Node 27 alphas
 
 ## 2.0.6
 - Merge upstream mapbox/node-pre-gyp through [#1013](https://github.com/mapbox/node-pre-gyp/pull/1013): Windows CI fixes for Visual Studio 2026 and Node 26, ESLint 10 and eslint-plugin-n 18 with flat config, CI on Node lts/-1, lts/* and latest, and a js-yaml override for nyc's config loader that drops the vulnerable sprintf-js [#30](https://github.com/acalcutt/node-pre-gyp/pull/30) [#35](https://github.com/acalcutt/node-pre-gyp/pull/35) (by [acalcutt](https://github.com/acalcutt))
