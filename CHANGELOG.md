@@ -9,6 +9,7 @@
   - Retry binary downloads on transient failures (HTTP 429/5xx and connection-level errors) with exponential backoff and full jitter. Configurable via `--retries` (default 2), `--retry_delay` (default 1000ms) and `--timeout` (default 30000ms) [#996](https://github.com/mapbox/node-pre-gyp/pull/996)
   - HTTP download errors now carry `statusCode`, which restores the intended `Tried to download(<status>)` diagnostic in the fallback message
   - Release workflow publishes to npm after the GitHub release, and no longer stops on `npm audit` failures
+- Regenerate package-lock.json from scratch (tar 8.1.10) and trim overrides to underscore, glob 15 and test-exclude's minimatch, which clears every `npm audit` finding (by [acalcutt](https://github.com/acalcutt))
 
 ## 2.0.6
 - Merge upstream mapbox/node-pre-gyp through [#1013](https://github.com/mapbox/node-pre-gyp/pull/1013): Windows CI fixes for Visual Studio 2026 and Node 26, ESLint 10 and eslint-plugin-n 18 with flat config, CI on Node lts/-1, lts/* and latest, and a js-yaml override for nyc's config loader that drops the vulnerable sprintf-js [#30](https://github.com/acalcutt/node-pre-gyp/pull/30) [#35](https://github.com/acalcutt/node-pre-gyp/pull/35) (by [acalcutt](https://github.com/acalcutt))
