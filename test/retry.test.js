@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const test = require('tape');
-const nock = require('nock');
+const nock = require('nock').default;
 const install = require('../lib/install.js');
 
 const {
@@ -31,6 +31,18 @@ const origin = 'https://npg-mock-bucket.s3.us-east-1.amazonaws.com';
  */
 function tarballPath() {
   return /\/node-pre-gyp\/node-pre-gyp-test-app1\/v0.1.0\/Release\/node-v\d+-\S+.tar.gz/;
+}
+
+/**
+ * Builds a network error for replyWithError. nock 15 only fails the request for Error instances; a plain object
+ * leaves it hanging until the per-attempt timeout.
+ *
+ * @param {string} code System error code, such as ECONNRESET.
+ * @param {string} message Error message.
+ * @returns {Error} Error carrying the code.
+ */
+function networkError(code, message) {
+  return Object.assign(new Error(message), { code });
 }
 
 /**
@@ -192,7 +204,7 @@ test('does not retry a 403, leaving the authenticated path to handle it', (t) =>
 test('retries a network error carrying a transient code', (t) => {
   nock.cleanAll();
   const scope = nock(origin)
-    .get(tarballPath()).replyWithError({ code: 'ECONNRESET', message: 'read ECONNRESET' })
+    .get(tarballPath()).replyWithError(networkError('ECONNRESET', 'read ECONNRESET'))
     .get(tarballPath()).reply(200, Buffer.from(targz, 'base64'));
 
   install(buildOpts(), [], (err) => {
@@ -223,7 +235,7 @@ test('does not retry ENOTFOUND', (t) => {
   nock.cleanAll();
   const failing = nock(origin)
     .get(tarballPath())
-    .replyWithError({ code: 'ENOTFOUND', message: 'getaddrinfo ENOTFOUND' });
+    .replyWithError(networkError('ENOTFOUND', 'getaddrinfo ENOTFOUND'));
   const followUp = nock(origin).get(tarballPath()).reply(200, Buffer.from(targz, 'base64'));
 
   install(buildOpts(), [], (err) => {
@@ -238,8 +250,11 @@ test('does not retry ENOTFOUND', (t) => {
 
 test('retries a request that exceeds the per-attempt timeout', (t) => {
   nock.cleanAll();
+  // The timeout covers the response headers, so hold the whole reply back; nock 15's delay() only holds the body.
   const scope = nock(origin)
-    .get(tarballPath()).delayConnection(200).reply(200, Buffer.from(targz, 'base64'))
+    .get(tarballPath()).reply(() => new Promise((resolve) => {
+      setTimeout(() => resolve([200, Buffer.from(targz, 'base64')]), 200);
+    }))
     .get(tarballPath()).reply(200, Buffer.from(targz, 'base64'));
 
   install(buildOpts({ timeout: 20 }), [], (err) => {

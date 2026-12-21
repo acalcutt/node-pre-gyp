@@ -6,7 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const test = require('tape');
-const nock = require('nock');
+const nock = require('nock').default;
 const tar = require('tar');
 const install = require('../lib/install.js');
 
@@ -103,8 +103,8 @@ test('should escape every plus in the url', (t) => {
   const requested = [];
   nock(origin)
     .get(() => true)
-    .reply((uri) => {
-      requested.push(uri);
+    .reply((req) => {
+      requested.push(new URL(req.url).pathname);
       return [404];
     });
 
