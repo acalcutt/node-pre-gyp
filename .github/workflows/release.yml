@@ -55,7 +55,7 @@ jobs:
 
       - run: npm ci
 
-      #- run: npm audit
+      - run: npm audit || true
 
       - run: npm run lint
 
@@ -64,7 +64,7 @@ jobs:
       - run: npm run build --if-present
       
       - run: npm test
- 
+
       - name: Prepare release changelog
         id: prepare_release
         run: |
@@ -74,14 +74,6 @@ jobs:
           else
             echo "prerelease=true" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: Publish to NPM (release)
-        if: ${{ steps.prepare_release.outputs.prerelease == 'false' }}
-        run: npm publish --access public
-
-      - name: Publish to NPM (prerelease)
-        if: ${{ steps.prepare_release.outputs.prerelease == 'true' }}
-        run: npm publish --tag next --access public
 
       - name: Extract changelog for version
         run: |
@@ -99,3 +91,12 @@ jobs:
           allowUpdates: true
           draft: false
           prerelease: ${{ steps.prepare_release.outputs.prerelease }}
+
+      - name: Publish to NPM (release)
+        if: ${{ steps.prepare_release.outputs.prerelease == 'false' }}
+        run: npm publish --access public
+
+      - name: Publish to NPM (prerelease)
+        if: ${{ steps.prepare_release.outputs.prerelease == 'true' }}
+        run: npm publish --tag next --access public
+

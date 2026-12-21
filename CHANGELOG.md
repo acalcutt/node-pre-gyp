@@ -2,6 +2,14 @@
 
 ## master
 
+- Merge upstream mapbox/node-pre-gyp [3.0.0](https://github.com/mapbox/node-pre-gyp/releases/tag/v3.0.0) (by [acalcutt](https://github.com/acalcutt))
+  - Breaking: requires Node.js 22 or newer
+  - Upgrade tar to ^8.1.2 to fix the tar advisories [#1032](https://github.com/mapbox/node-pre-gyp/pull/1032)
+  - Escape every `+` in the download URL, not only the first one [#1027](https://github.com/mapbox/node-pre-gyp/pull/1027)
+  - Retry binary downloads on transient failures (HTTP 429/5xx and connection-level errors) with exponential backoff and full jitter. Configurable via `--retries` (default 2), `--retry_delay` (default 1000ms) and `--timeout` (default 30000ms) [#996](https://github.com/mapbox/node-pre-gyp/pull/996)
+  - HTTP download errors now carry `statusCode`, which restores the intended `Tried to download(<status>)` diagnostic in the fallback message
+  - Release workflow publishes to npm after the GitHub release, and no longer stops on `npm audit` failures
+
 ## 2.0.6
 - Merge upstream mapbox/node-pre-gyp through [#1013](https://github.com/mapbox/node-pre-gyp/pull/1013): Windows CI fixes for Visual Studio 2026 and Node 26, ESLint 10 and eslint-plugin-n 18 with flat config, CI on Node lts/-1, lts/* and latest, and a js-yaml override for nyc's config loader that drops the vulnerable sprintf-js [#30](https://github.com/acalcutt/node-pre-gyp/pull/30) [#35](https://github.com/acalcutt/node-pre-gyp/pull/35) (by [acalcutt](https://github.com/acalcutt))
 - Require tar ^7.5.22 for the critical node-tar advisories, and fix all `npm audit` findings in dev dependencies (typescript-eslint/braces, nyc 18 for uuid, underscore) [#33](https://github.com/acalcutt/node-pre-gyp/pull/33) (by [acalcutt](https://github.com/acalcutt))
